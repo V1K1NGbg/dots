@@ -73,6 +73,11 @@
   padding: 0 0 0 8px;
 }
 /* player */
+/* Spotify 1.3.12 makes .player-controls a size container, which also makes it
+   the containing block for the absolute seek bar below and lifts it off the bar. */
+.main-nowPlayingBar-center .player-controls {
+  container-type: normal;
+}
 .main-nowPlayingBar-center .playback-progressbar {
   position: absolute;
   left: 0;
@@ -126,15 +131,48 @@
 .playback-bar__progress-time-elapsed,
 .main-playbackBarRemainingTime-container {
   color: var(--spice-subtext);
-  position: static;
+  /* Spotify 1.3.12 fills these with an absolute inset:0 span; static lets it cover the window. */
+  position: relative;
   margin: 0;
   flex: none;
   min-width: 0;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.playback-bar__progress-time-elapsed::after {
-  content: '  /';
+/* Spotify 1.3.12 draws each time in an absolute span; keep it in flow so the
+   label sizes to its text and the separator follows the elapsed time. */
+.playback-bar__progress-time-elapsed > span,
+.main-playbackBarRemainingTime-container > span {
+  position: static;
+}
+/* Centered "/" with equal spacing: the bar draws the slash as its middle flex
+   item and both times grow equally on either side of it. The seek-bar slot
+   gives up its box (its bar is absolute), so it adds no gap. */
+/* Spotify lays this bar out as a grid with named slots; flex lets order apply. */
+.main-nowPlayingBar-center .playback-bar {
+  display: flex;
+}
+.main-nowPlayingBar-center .playback-bar > * {
+  grid-area: auto;
+}
+.main-nowPlayingBar-center .playback-bar::before {
+  content: '/';
+  order: 2;
+  flex: none;
+  color: var(--spice-subtext);
+}
+.main-nowPlayingBar-center .playback-bar__progress-time-elapsed {
+  order: 1;
+  flex: 1 1 0;
+  text-align: right;
+}
+.main-nowPlayingBar-center .main-playbackBarRemainingTime-container {
+  order: 3;
+  flex: 1 1 0;
+  text-align: left;
+}
+.main-nowPlayingBar-center .playback-progressbar-container {
+  display: contents;
 }
 .player-controls__buttons {
   margin: 0;
