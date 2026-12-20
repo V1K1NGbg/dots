@@ -1,0 +1,9 @@
+// Bulgarian new phonetic with ч and я swapped (я on Q, ч on [).
+default partial alphanumeric_keys
+xkb_symbols "basic" {
+  include "bg(bas_phonetic)"
+  name[Group1]= "Bulgarian (new phonetic, ч/я swapped)";
+
+  key <AD01> {[ Cyrillic_ya,       Cyrillic_YA,       U0463,             U0462               ]};
+  replace key <AD11> {[ Cyrillic_che, Cyrillic_CHE                                      ]};
+};

@@ -595,7 +595,7 @@ install_dotfiles() {
     local -a config_paths=()
     for config_dir in \
         BetterDiscord alacritty fontconfig garden gtk-3.0 gtk-4.0 hypr keepassxc mako miku \
-        opencode qt5ct qt6ct spicetify systemd themeapply uwsm visualizer waybar; do
+        opencode qt5ct qt6ct spicetify systemd themeapply uwsm visualizer waybar xkb; do
         config_paths+=(".config/$config_dir")
     done
     config_paths+=(".config/Code")

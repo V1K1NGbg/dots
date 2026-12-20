@@ -74,8 +74,8 @@ hl.config({
         pass_mouse_when_bound = false,
     },
     input = {
-        kb_layout = "us,bg",
-        kb_variant = ",bas_phonetic",
+        kb_layout = "us,bgswap",
+        kb_variant = ",",
         kb_options = "grp:win_space_toggle",
         repeat_delay = 220,
         repeat_rate = 40,
