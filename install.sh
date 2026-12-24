@@ -177,10 +177,10 @@ readonly -a REPO_PACKAGES=(
     acpi adw-gtk-theme alacritty alsa-utils aspell aspell-en
     baobab bash-completion blueman bluez bluez-utils brightnessctl btop bulky
     capitaine-cursors cava
-    cliphist clang cowsay curl dconf discord docker docker-compose dracut
+    cliphist clang cmake cowsay curl dconf discord docker docker-compose dracut
     fastfetch fd firefox fprintd fzf gimp git github-cli gnome-disk-utility
     go gopls grim gtk3 gtk-layer-shell highlight htop hypridle hyprland hyprlock hyprpolkitagent hyprsunset
-    imagemagick jdk21-openjdk jdk17-openjdk jdk8-openjdk keepassxc lazygit less libinput
+    imagemagick jdk21-openjdk jdk17-openjdk jdk8-openjdk kdeconnect keepassxc lazygit less libinput
     libarchive libnotify libpulse libqalculate llama-cpp ggml-vulkan lolcat mako
     man-db man-pages meld nano nemo nemo-fileroller networkmanager network-manager-applet nmap
     noto-fonts noto-fonts-cjk noto-fonts-emoji nvtop nwg-displays nwg-look
@@ -585,6 +585,31 @@ install_miku_assets() (
     print_success "Miku pack installed: $target"
 )
 
+# Build the portal KDE Connect needs to control Hyprland from the phone.
+# It can inject input, so the revision is pinned: review changes before bumping.
+install_kdeconnect_portal() (
+    local revision=c5815f76d824e4bfacb2f61efafdf43d275044c1
+    local source=https://github.com/gfhdhytghd/hypr-kdeconnect-fix.git
+    local prefix=$HOME/.local scratch
+    local state="${XDG_DATA_HOME:-$HOME/.local/share}/dots-kdeconnect-portal"
+    if [[ -x $prefix/bin/hypr-kdeconnect-portal && $(cat "$state/revision" 2>/dev/null) == "$revision" ]]; then
+        print_step "KDE Connect portal already installed; leaving it untouched."
+        return
+    fi
+    mkdir -p "$state" || return
+    scratch=$(mktemp -d "$state/build.XXXXXXXX") || return
+    trap 'rm -rf -- "$scratch"' EXIT
+    git clone --quiet --no-checkout "$source" "$scratch/source" || return
+    git -C "$scratch/source" checkout --quiet --detach "$revision" || return
+    # Uses Arch's libei, so the bundled submodule is not needed.
+    cmake -S "$scratch/source" -B "$scratch/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX="$prefix" -DBUILD_TESTING=OFF || return
+    cmake --build "$scratch/build" -j"$(nproc)" || return
+    cmake --install "$scratch/build" || return
+    printf '%s\n' "$revision" > "$state/revision" || return
+    print_success "KDE Connect portal installed: $prefix/bin/hypr-kdeconnect-portal"
+)
+
 install_dotfiles() {
     print_header "Copying dotfiles"
     [[ ! -L $HOME/.config ]] || {
@@ -594,11 +619,11 @@ install_dotfiles() {
     local config_dir path backup
     local -a config_paths=()
     for config_dir in \
-        BetterDiscord alacritty fontconfig garden gtk-3.0 gtk-4.0 hypr keepassxc mako miku \
-        opencode qt5ct qt6ct spicetify systemd themeapply uwsm visualizer waybar xkb; do
+        BetterDiscord alacritty autostart fontconfig garden gtk-3.0 gtk-4.0 hypr keepassxc mako miku \
+        opencode qt5ct qt6ct spicetify systemd themeapply uwsm visualizer waybar xdg-desktop-portal xkb; do
         config_paths+=(".config/$config_dir")
     done
-    config_paths+=(".config/Code")
+    config_paths+=(".config/Code" ".config/kdeglobals")
     # Initial setup can replace defaults created by applications or /etc/skel.
     # Keep recovery data private and outside the configuration being replaced.
     backup=$(mktemp -d "$STATE_DIR/dotfiles-backup.XXXXXXXX")
@@ -647,6 +672,7 @@ install_dotfiles() {
     bash "$HOME/.config/rofi/modi/time.sh" reconcile
     print_success "Dotfiles copied"
     bash "${SCRIPT_DIR}/scripts/build-miku-renderer.sh"
+    install_kdeconnect_portal
     install_miku_assets
 }
 

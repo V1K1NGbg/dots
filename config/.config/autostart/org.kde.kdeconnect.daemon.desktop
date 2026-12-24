@@ -1,0 +1,5 @@
+# Hides /etc/xdg/autostart's entry. Opening KDE Connect still starts the daemon.
+[Desktop Entry]
+Type=Application
+Name=KDE Connect
+Hidden=true

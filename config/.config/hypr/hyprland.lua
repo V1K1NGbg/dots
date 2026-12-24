@@ -201,7 +201,8 @@ bind(mod .. " + period", function() dots.browse(1) end, "View next workspace")
 -- Launchers and session utilities.
 bind(mod .. " + Return", hl.dsp.exec_cmd("alacritty"), "Open a terminal")
 bind(mod .. " + B", hl.dsp.exec_cmd("firefox"), "Open a browser")
-bind(mod .. " + CTRL + P", hl.dsp.exec_cmd("localsend"), "Open phone connection")
+bind(mod .. " + A", hl.dsp.exec_cmd("localsend"), "Send files with LocalSend")
+bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd("kdeconnect-app"), "Open KDE Connect")
 bind(mod .. " + E", hl.dsp.exec_cmd("~/.config/rofi/launcher.sh menu"), "Open the Rofi menu")
 bind(mod .. " + C", hl.dsp.exec_cmd("code"), "Open VS Code")
 bind(mod .. " + R", hl.dsp.exec_cmd("~/.config/rofi/launcher.sh"), "Open Run (Tab for menu)")
@@ -229,7 +230,7 @@ bind(mod .. " + N", dots.minimize, "Minimize window")
 bind(mod .. " + SHIFT + N", dots.restore, "Restore the last minimized window")
 bind(mod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), "Toggle maximized")
 
-bind(mod .. " + CTRL + SHIFT + P", hl.dsp.exec_cmd("bash ~/.config/hypr/monitors/monitors.sh"), "Configure the external display")
+bind(mod .. " + CTRL + P", hl.dsp.exec_cmd("bash ~/.config/hypr/monitors/monitors.sh"), "Configure the external display")
 
 -- Monitor focus and client movement. Relative selectors follow Hyprland's
 -- configured monitor order, matching Awesome's focus_relative behavior.
